@@ -5,13 +5,17 @@
 Bearer JWT, HS256, issuer `parcelflow-api`, subject set to the user id. Signing and verifying are in
 `src/utils/jwt.js`. `src/middleware/authenticate.js` loads the user on every request. Error codes:
 `TOKEN_MISSING`, `TOKEN_EXPIRED`, `TOKEN_INVALID` (401) and `USER_NOT_FOUND` (401). See
-[ADR-0004](../adr/0004-stateless-jwt-user-reloaded-per-request.md).
+[ADR-0004](../04-adr/0004-stateless-jwt-user-reloaded-per-request.md).
+
+Passwords are hashed with bcrypt (`bcryptjs`, cost from `BCRYPT_ROUNDS`). Login compares against a
+dummy hash when the email is unknown, so both failure paths take similar time
+(`src/modules/auth/auth.service.js`).
 
 ## Authorization
 
-Two layers. Role gate in `src/middleware/authorize.js` returns 403 `FORBIDDEN`. Record scope from
-`scopeFor` in `src/modules/parcels/parcels.service.js` returns 404 `PARCEL_NOT_FOUND` for records the
-caller may not see. See [ADR-0005](../adr/0005-authorization-role-gate-and-scoped-queries.md).
+Two layers. The role gate in `src/middleware/authorize.js` returns 403 `FORBIDDEN`. The record scope
+from `scopeFor` in `src/modules/parcels/parcels.service.js` returns 404 `PARCEL_NOT_FOUND` for records
+the caller may not see. See [ADR-0005](../04-adr/0005-authorization-role-gate-and-scoped-queries.md).
 
 | Role | Sees | Create parcel | Advance status | Admin routes |
 |------|------|---------------|----------------|--------------|
@@ -28,7 +32,7 @@ Zod `strictObject` schemas per module, applied by `src/middleware/validate.js`. 
 naming the location and the field.
 
 Password rules: 8 to 72 characters (`src/modules/auth/auth.schemas.js`). The 72 limit matches the
-bcrypt input limit.
+bcrypt input limit. Registration does not set a role; the schema rejects unknown keys.
 
 ## Error handling
 
@@ -70,23 +74,27 @@ Success: `{ success: true, data, meta? }`. Failure: `{ success: false, error: { 
 | `trackingLimiter` | GET /parcels/:trackingCode | 60 per minute |
 
 The key is `req.ip`. The code comment in `src/middleware/rateLimit.js` says client headers are not
-used for the key. Counters live in Redis when `REDIS_URL` is set, otherwise in memory. The limiters
-are skipped when `NODE_ENV` is `test`. The limits and their weak points are in
-[section 11](11-risks-and-technical-debt.md).
+used for the key, because a forged header would give each attempt its own bucket. Counters live in
+Redis when `REDIS_URL` is set, otherwise in memory. If the Redis store fails, requests are let
+through (`passOnStoreError`). The limiters are skipped when `NODE_ENV` is `test`. The weak points are
+in [section 11](11-risks-and-technical-debt.md).
 
 ## Persistence and transactions
 
 - One Prisma client per process (`src/lib/prisma.js`).
 - Creation and status changes write the parcel and the history row in one transaction.
-- Status updates are conditional on the status just read (optimistic concurrency).
+- Status updates are conditional on the status just read ([ADR-0007](../04-adr/0007-conditional-update-for-status-changes.md)).
 - The history table has no update or delete path in the code. Foreign keys use `Restrict` for
   the changing user, and `Cascade` from parcel to history.
-- Schema details: `prisma/schema.prisma`. The field-by-field reasoning is in `docs/architecture.md` section 5.
+- Schema details: `prisma/schema.prisma`. The field-by-field reasoning is in `docs/architecture.md` section 5,
+  and the entities are in [C4 Level 4](../03-c4-model/04-code.md).
 
 ## Configuration
 
 All variables are declared in `src/config/env.js`. The file is parsed at import. A missing or invalid
-value prints the variable name and exits with code 1. Nothing else reads `process.env` directly.
+value prints the variable name and exits with code 1. Nothing else reads `process.env` directly,
+apart from `src/config/env.js` itself and the `DATABASE_URL` and `DIRECT_URL` copies it makes for the test
+environment.
 
 ## Security headers and CORS
 

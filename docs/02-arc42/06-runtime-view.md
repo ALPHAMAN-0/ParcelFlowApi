@@ -1,7 +1,7 @@
 # 6. Runtime view
 
 Four scenarios, chosen because they touch most of the code: login, status change, parcel creation
-and role change.
+and role change. The participant names match the C4 components where they exist.
 
 ## Scenario 1: login
 
@@ -47,7 +47,7 @@ Source: `src/modules/auth/auth.routes.js`, `src/modules/auth/auth.service.js`,
 ## Scenario 2: advance a parcel's status
 
 This is the richest path. It uses authentication, both authorization layers, the domain rules and
-the optimistic update. It is also described in `docs/diagrams/request-lifecycle.mmd`.
+the conditional update. The same flow is drawn in `docs/diagrams/request-lifecycle.mmd`.
 
 ```mermaid
 sequenceDiagram
@@ -152,5 +152,5 @@ Source: `src/modules/admin/admin.service.js`, `src/modules/admin/admin.routes.js
 
 ## Health checks
 
-The shallow health endpoint answers without touching the database. The deep one runs a `SELECT 1` query and returns 503
-`DATABASE_UNAVAILABLE` when the database cannot be reached. Source: `src/app.js`.
+The shallow health endpoint answers without touching the database. The deep one runs a `SELECT 1`
+query and returns 503 `DATABASE_UNAVAILABLE` when the database cannot be reached. Source: `src/app.js`.

@@ -1,44 +1,45 @@
-# ParcelFlow API documentation
+# ParcelFlow API: documentation
 
-Index of the documents in this folder. Files that were already here are listed first, then the
-docs-as-code set added on 2026-12-05.
+ParcelFlow API is a JSON REST backend for a parcel delivery operation. Customers create parcels and
+follow them, delivery staff move them through a fixed status flow, and admins assign staff and read
+statistics. It is written in Node.js 22 with Express 5, PostgreSQL 16 and Prisma 6.
 
-## Existing documents
+## The five pillars
 
-| Path | What it holds |
-|------|---------------|
-| [architecture.md](architecture.md) | Long-form architecture: rationale, data model, security model, operations, 20 inline decisions and the roadmap. |
-| [diagrams](diagrams/) | Six Mermaid diagrams: system architecture, request lifecycle, role-based scoping, deployment, entity relationships and status machine. |
-| [overview.bn.html](overview.bn.html) | Project overview in Bengali. |
-| Project document in Bengali (PDF and DOCX, same base name) | Kept as it is. Open it from this folder. |
+| # | Pillar | What it answers | Start here |
+|---|--------|-----------------|------------|
+| 1 | Docs as Code | How these docs are written, reviewed and kept current | [01-docs-as-code](01-docs-as-code/README.md) |
+| 2 | arc42 | The whole architecture, in 12 standard sections | [02-arc42](02-arc42/README.md) |
+| 3 | C4 model | Architecture diagrams: context → containers → components → code | [03-c4-model](03-c4-model/README.md) |
+| 4 | ADR (MADR) | Why each significant technical decision was made | [04-adr](04-adr/README.md) |
+| 5 | RTM | Requirement → design → code → test, and the gaps | [05-rtm](05-rtm/README.md) |
 
-The API usage guide, the setup steps and the endpoint reference are in the root
-[README.md](../README.md). The Postman collection is at the root as well.
+## Where to start
 
-## Docs-as-code set
+| You are… | Read |
+|----------|------|
+| New to the project | [arc42 §1 Introduction](02-arc42/01-introduction-and-goals.md), then [C4 Level 1](03-c4-model/01-system-context.md) and [Level 2](03-c4-model/02-container.md) |
+| About to change the code | [Docs as Code guide](01-docs-as-code/README.md) and [ADR index](04-adr/README.md) |
+| Reviewing or testing | [Traceability matrix](05-rtm/README.md) and [arc42 §11 risks](02-arc42/11-risks-and-technical-debt.md) |
+| Running or deploying it | [arc42 §7 Deployment view](02-arc42/07-deployment-view.md) and the root [README](../README.md) for setup steps |
 
-| Path | What it holds |
-|------|---------------|
-| [architecture](architecture/README.md) | arc42 architecture, twelve sections. Start at its README. |
-| [adr](adr/README.md) | Architecture decision records, with an index and a template. |
-| [requirements](requirements/traceability-matrix.md) | Requirements traceability matrix: source, design, implementation, tests and status. |
+## Other documentation
 
-Where a topic already has a document, the arc42 sections link to it rather than repeat it. For
-example, the field-by-field data model is in [architecture.md](architecture.md) section 5.
+These files were in `docs/` before the five-pillar set was added. They are kept as they are, and the
+pillars link to them where useful.
 
-## Docs as code
+- [architecture.md](architecture.md): the long-form architecture document. It holds the field-by-field
+  data model (section 5), the 20 inline decisions (section 10) and the roadmap (section 11).
+- [diagrams](diagrams/): six Mermaid diagrams: `system-architecture.mmd`, `request-lifecycle.mmd`,
+  `rbac-scoping.mmd`, `deployment.mmd`, `erd.mmd` and `status-machine.mmd`.
+- [overview.bn.html](overview.bn.html): project overview in Bengali.
+- Project document in Bengali, as a PDF and a Word file in this folder (same base name). Open them
+  from this folder.
+- [Root README](../README.md): setup, environment variable names, the endpoint reference and the
+  Postman collection (`ParcelFlow.postman_collection.json` at the repository root).
 
-These rules apply to every change to this folder and to the code it describes.
+## Status
 
-1. Docs live in the repository next to the code. They are Markdown, and diagrams are Mermaid, so
-   they render on GitHub without tools.
-2. A change to behaviour, structure, configuration or an endpoint updates the docs in the same pull
-   request as the code.
-3. A new architectural decision gets a new ADR in the adr folder, numbered after the last one. An
-   accepted ADR is never rewritten. To change a decision, write a new ADR that supersedes it, and
-   update the old one's status line only.
-4. Every new requirement gets a row in the traceability matrix, with its ID, source, design link,
-   implementation path, test path and status.
-5. Every file path written in these docs must exist in the repository. Environment variable names
-   are written, never their values.
-6. Nothing in these docs holds a secret, a token, a password or a personal contact detail.
+| Generated | Commit | Scope |
+|-----------|--------|-------|
+| 2026-12-06 | `e6d2a9a` | Whole repository. Migrated from the 2026-12-05 layout (`docs/architecture/`, `docs/adr/`, `docs/requirements/`) to the five pillars. Seven ADRs, one new (ADR-0007). |
